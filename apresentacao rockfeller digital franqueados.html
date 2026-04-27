@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rockfeller Digital | Expansão de Território</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #061326;
+      --panel: rgba(8, 24, 49, 0.78);
+      --panel-strong: rgba(8, 24, 49, 0.92);
+      --gold: #F0A80C;
+      --gold-soft: #F5C840;
+      --text: #f4f6fb;
+      --text-soft: #b6c1d7;
+      --accent: #2f7ef8;
+      --line: rgba(240, 168, 12, 0.32);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      --glow-gold: 0 0 22px rgba(240,168,12,0.5), 0 0 44px rgba(240,168,12,0.22);
+      --glow-blue: 0 0 22px rgba(47,126,248,0.5), 0 0 44px rgba(47,126,248,0.22);
+      --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      background: #061326;
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    #particles-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    .bg-gradient { position: fixed; inset: 0; pointer-events: none; z-index: 0; animation: bg-shift 16s ease-in-out infinite alternate; }
+
+    @keyframes bg-shift {
+      0%   { background: radial-gradient(ellipse at 15% 20%, #1a3a6e 0%, #061326 45%, #020a14 100%); }
+      33%  { background: radial-gradient(ellipse at 85% 55%, #0d2a5e 0%, #071428 45%, #020a14 100%); }
+      66%  { background: radial-gradient(ellipse at 50% 85%, #10203c 0%, #061326 45%, #020a14 100%); }
+      100% { background: radial-gradient(ellipse at 15% 20%, #1a3a6e 0%, #061326 45%, #020a14 100%); }
+    }
+
+    .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(70px); }
+    .orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(47,126,248,0.22) 0%, transparent 70%); top: -150px; left: -150px; animation: drift-1 22s ease-in-out infinite; }
+    .orb-2 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(216,177,90,0.18) 0%, transparent 70%); bottom: -100px; right: -100px; animation: drift-2 28s ease-in-out infinite; animation-delay: -10s; }
+    .orb-3 { width: 280px; height: 280px; background: radial-gradient(circle, rgba(47,126,248,0.14) 0%, transparent 70%); top: 40%; right: 15%; animation: drift-3 19s ease-in-out infinite; animation-delay: -5s; }
+
+    @keyframes drift-1 { 0%,100%{transform:translate(0,0) scale(1)} 40%{transform:translate(180px,100px) scale(1.15)} 70%{transform:translate(80px,220px) scale(0.9)} }
+    @keyframes drift-2 { 0%,100%{transform:translate(0,0) scale(1)} 35%{transform:translate(-140px,-70px) scale(1.2)} 70%{transform:translate(-50px,-160px) scale(0.92)} }
+    @keyframes drift-3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-90px,110px) scale(1.18)} }
+
+    /* ── Deck & Slides ── */
+    .deck { position: relative; width: 100vw; height: 100vh; z-index: 1; }
+
+    .slide {
+      position: absolute; inset: 0;
+      padding: clamp(22px,3.2vh,40px) clamp(32px,5vw,72px) clamp(50px,5.5vh,62px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+      opacity: 0;
+      transform: translateX(80px) scale(0.96);
+      pointer-events: none;
+      filter: blur(6px);
+      transition: opacity 680ms cubic-bezier(0.22,1,0.36,1), transform 680ms cubic-bezier(0.22,1,0.36,1), filter 680ms cubic-bezier(0.22,1,0.36,1);
+      will-change: opacity, transform, filter;
+    }
+
+    .slide::after {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 78% 12%, rgba(47,126,248,0.18), transparent 38%), radial-gradient(circle at 18% 85%, rgba(216,177,90,0.16), transparent 42%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .slide.active { opacity:1; transform:translateX(0) scale(1); pointer-events:auto; filter:blur(0px); z-index:2; }
+    .slide.exit-prev { opacity:0; transform:translateX(-80px) scale(0.96); filter:blur(6px); z-index:1; }
+
+    .slide-head, .slide-foot { position: relative; z-index: 1; }
+
+    /* ── Slide body: flex + center content vertically ── */
+    .slide-body {
+      position: relative; z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    /* When body IS the grid — center rows + columns */
+    .slide-body.grid-2  { display:grid; grid-template-columns:repeat(2, minmax(0,720px));   gap:20px; align-content:center; justify-content:center; }
+    .slide-body.grid-3  { display:grid; grid-template-columns:repeat(3, minmax(0,520px));   gap:20px; align-content:center; justify-content:center; }
+    .slide-body.grid-4  { display:grid; grid-template-columns:repeat(4, minmax(0,420px));   gap:20px; align-content:center; justify-content:center; }
+    .slide-body.compare { display:grid; grid-template-columns:repeat(2, minmax(0,720px));   gap:20px; align-content:center; justify-content:center; }
+    .slide-body.objections { display:grid; grid-template-columns:repeat(2, minmax(0,760px)); gap:14px; align-content:start; justify-content:center; }
+
+    /* ── Kicker ── */
+    .kicker {
+      display: inline-flex; align-items: center; gap: 10px;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold-soft); font-size: 0.72rem; font-weight: 600;
+      font-family: var(--font-body); margin-bottom: 8px;
+    }
+    .kicker::before { content:""; display:inline-block; width:28px; height:1.5px; background:linear-gradient(90deg,var(--gold),rgba(240,168,12,0.2)); flex-shrink:0; }
+    .kicker::after  { content:""; display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--gold); flex-shrink:0; box-shadow:0 0 8px rgba(240,168,12,0.9); animation:kicker-pulse 2.5s ease-in-out infinite; }
+    @keyframes kicker-pulse { 0%,100%{box-shadow:0 0 6px rgba(240,168,12,0.7)} 50%{box-shadow:0 0 14px rgba(240,168,12,1),0 0 28px rgba(240,168,12,0.4)} }
+
+    h1,h2,h3,p { margin:0; }
+    h1,h2 { font-family:var(--font-display); font-weight:700; }
+    h3     { font-family:var(--font-display); font-weight:600; }
+
+    h1 { font-size:clamp(2.2rem,5vw,4.8rem); line-height:1.08; max-width:16ch; }
+    h2 { font-size:clamp(2rem,3.6vw,3.6rem); line-height:1.1; max-width:26ch; }
+
+    .cover-title {
+      background: linear-gradient(100deg,var(--text) 0%,var(--text) 22%,#F5C840 42%,#FFEC90 50%,#F5C840 58%,var(--text) 78%,var(--text) 100%);
+      background-size:300% 100%; -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      animation:shimmer-text 5s ease-in-out infinite; animation-delay:0.8s;
+    }
+    @keyframes shimmer-text { 0%,100%{background-position:100% 0} 50%{background-position:-100% 0} }
+
+    .subtitle { margin-top:12px; color:var(--text-soft); font-size:clamp(1.15rem,2vw,1.55rem); max-width:72ch; line-height:1.6; font-weight:400; }
+
+    /* ── Highlight line ── */
+    .highlight-line {
+      margin-top:10px; border-left:3px solid var(--gold);
+      padding:14px 22px 14px 24px; max-width:80ch;
+      color:var(--gold-soft); font-size:clamp(1.2rem,2vw,1.6rem);
+      line-height:1.6; font-weight:600; position:relative;
+      background:rgba(240,168,12,0.05); border-radius:0 10px 10px 0;
+    }
+    .highlight-line::before { content:""; position:absolute; left:-3px; top:0; bottom:0; width:3px; background:var(--gold); border-radius:2px; animation:border-pulse 2.8s ease-in-out infinite; }
+    @keyframes border-pulse { 0%,100%{box-shadow:0 0 6px rgba(240,168,12,0.55),0 0 14px rgba(240,168,12,0.25)} 50%{box-shadow:0 0 14px rgba(240,168,12,0.95),0 0 30px rgba(240,168,12,0.5)} }
+
+    /* ── Base grid styles (used when nested inside body) ── */
+    .grid-2, .grid-3, .grid-4, .compare { display:grid; gap:20px; align-items:stretch; align-content:start; }
+    .grid-2 { grid-template-columns:repeat(2,1fr); }
+    .grid-3 { grid-template-columns:repeat(3,1fr); }
+    .grid-4 { grid-template-columns:repeat(4,1fr); }
+    .compare { grid-template-columns:1fr 1fr; }
+
+    /* ── Card counter watermark ── */
+    [class*="grid-"] { counter-reset: c; }
+    [class*="grid-"] > .card { counter-increment: c; }
+    [class*="grid-"] > .card::after {
+      content: counter(c, decimal-leading-zero);
+      position: absolute; bottom:16px; right:20px;
+      font-size: 4rem; font-family: var(--font-display); font-weight:700;
+      color: rgba(240,168,12,0.055); line-height:1;
+      pointer-events:none; user-select:none; z-index:0;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: rgba(8,26,58,0.82);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-top: 2px solid rgba(240,168,12,0.42);
+      border-radius: 16px;
+      padding: 26px 28px 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      width: 100%;
+      transition: border-color 300ms ease, border-top-color 300ms ease, transform 300ms cubic-bezier(0.22,1,0.36,1), box-shadow 300ms ease, background 300ms ease;
+      display: flex; flex-direction: column; gap: 12px;
+      position: relative; overflow: hidden;
+    }
+
+    .card::before {
+      content:""; position:absolute; inset:0;
+      background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,0.04) 50%,transparent 70%);
+      transform:translateX(-100%); transition:transform 480ms ease; pointer-events:none;
+    }
+    .card:hover::before { transform:translateX(130%); }
+    .card:hover {
+      border-color:rgba(240,168,12,0.45); border-top-color:rgba(240,168,12,0.9);
+      transform:translateY(-4px); box-shadow:var(--shadow),var(--glow-gold);
+      background:rgba(12,34,70,0.9);
+    }
+
+    .card strong {
+      display:flex; align-items:center; gap:12px;
+      color:var(--gold-soft); font-size:clamp(0.85rem,1.1vw,1rem); font-family:var(--font-body);
+      font-weight:700; text-transform:uppercase; letter-spacing:0.1em; line-height:1.2;
+      padding-bottom:14px; border-bottom:1px solid rgba(240,168,12,0.14);
+    }
+    .card strong::before {
+      content:""; display:inline-block; width:4px; height:22px; border-radius:2px;
+      background:linear-gradient(180deg,var(--gold-soft),rgba(240,168,12,0.4));
+      flex-shrink:0; box-shadow:0 0 8px rgba(240,168,12,0.6);
+    }
+
+    .card p, .card li {
+      color:var(--text-soft); line-height:1.75;
+      font-size:clamp(1.3rem,2.2vw,1.7rem); margin:0;
+    }
+
+    /* ── Clean list ── */
+    ul.clean { list-style:none; margin:0; padding:0; display:grid; gap:16px; }
+    ul.clean li {
+      position:relative; padding-left:34px;
+      line-height:1.6; font-size:clamp(1.4rem,2.4vw,1.9rem); color:var(--text-soft);
+    }
+    ul.clean li::before {
+      content:""; position:absolute; left:0; top:0.52em;
+      width:12px; height:12px; border-radius:50%;
+      background:linear-gradient(140deg,var(--gold),#ffe9b0);
+      animation:dot-glow 2.2s ease-in-out infinite;
+    }
+    ul.clean li:nth-child(1)::before{animation-delay:0s}
+    ul.clean li:nth-child(2)::before{animation-delay:.35s}
+    ul.clean li:nth-child(3)::before{animation-delay:.7s}
+    ul.clean li:nth-child(4)::before{animation-delay:1.05s}
+    @keyframes dot-glow { 0%,100%{box-shadow:0 0 4px rgba(240,168,12,0.5);transform:scale(1)} 50%{box-shadow:0 0 12px rgba(240,168,12,1),0 0 24px rgba(240,168,12,0.5);transform:scale(1.25)} }
+
+    /* ── Diagram ── */
+    .diagram {
+      display:inline-flex; flex-direction:column;
+      background:rgba(5,16,40,0.92);
+      border:1px solid rgba(240,168,12,0.2); border-left:3px solid rgba(47,126,248,0.55);
+      border-radius:0 16px 16px 0; padding:32px 38px 32px 30px;
+      width:min(100%,600px);
+      box-shadow:var(--shadow),0 0 40px rgba(47,126,248,0.08);
+      font-family:var(--font-mono); color:#d8eaff;
+      font-size:clamp(1.4rem,2.3vw,1.9rem); line-height:2.2;
+      position:relative; overflow:hidden;
+      margin-top:auto; margin-bottom:auto;
+    }
+    .diagram::before { content:""; position:absolute; inset:0; background:linear-gradient(135deg,rgba(47,126,248,0.05) 0%,transparent 50%,rgba(216,177,90,0.04) 100%); pointer-events:none; }
+
+    /* ── Metrics ── */
+    .metrics {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:16px;
+    }
+
+    .metric .value { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+
+    .metric {
+      background:linear-gradient(160deg,rgba(11,32,66,0.97),rgba(5,18,40,0.95));
+      border:1px solid rgba(240,168,12,0.18); border-top:2px solid rgba(240,168,12,0.4);
+      border-radius:16px; padding:22px 22px 26px;
+      display:flex; flex-direction:column; gap:8px;
+      box-shadow:var(--shadow);
+      transition:border-color 280ms ease,box-shadow 280ms ease,transform 280ms ease;
+      position:relative; overflow:hidden;
+    }
+    .metric::after {
+      content:""; position:absolute; bottom:0; left:0; right:0; height:2px;
+      background:linear-gradient(90deg,transparent,rgba(240,168,12,0.5),transparent);
+      transform:scaleX(0); transition:transform 450ms ease;
+    }
+    .metric:hover { border-color:rgba(240,168,12,0.5); border-top-color:rgba(240,168,12,0.9); box-shadow:var(--shadow),0 0 22px rgba(240,168,12,0.2); transform:translateY(-3px); }
+    .metric:hover::after { transform:scaleX(1); }
+
+    .metric .label { color:var(--text-soft); text-transform:uppercase; letter-spacing:0.09em; font-size:clamp(0.8rem,1vw,0.95rem); font-weight:600; }
+    .metric .value {
+      font-size:clamp(3.2rem,5.5vw,5.5rem);
+      line-height:1; font-weight:700; color:var(--text); font-family:var(--font-display);
+    }
+    .metric .value.gold { color:var(--gold-soft); text-shadow:0 0 20px rgba(240,168,12,0.6); }
+
+    .metric.featured { border-top:3px solid rgba(240,168,12,0.65); background:linear-gradient(145deg,rgba(16,44,88,0.98),rgba(8,24,56,0.96)); border-color:rgba(240,168,12,0.3); }
+    .metric.featured .value { font-size:clamp(4rem,7vw,7rem); text-shadow:0 0 28px rgba(240,168,12,0.7); }
+    .metric.featured .label { font-size:clamp(0.85rem,1.1vw,1rem); }
+
+    .metric.wide { grid-column:1/-1; flex-direction:row; align-items:center; gap:20px; padding:16px 22px; }
+    .metric.wide .label { white-space:nowrap; min-width:100px; }
+    .metric.wide .value { font-size:1.05rem; font-family:var(--font-body); font-weight:500; color:var(--text-soft); line-height:1.5; }
+
+    /* ── Pill ── */
+    .pill { display:inline-block; margin-top:16px; border-radius:999px; padding:9px 22px; border:1px solid rgba(47,126,248,0.45); color:#c6e0ff; font-size:0.88rem; background:rgba(47,126,248,0.09); animation:pill-pulse 3.5s ease-in-out infinite; }
+    @keyframes pill-pulse { 0%,100%{box-shadow:0 0 8px rgba(47,126,248,0.1)} 50%{box-shadow:0 0 18px rgba(47,126,248,0.35),0 0 36px rgba(47,126,248,0.15)} }
+
+    /* ── Compare panels ── */
+    .compare .panel {
+      background:rgba(8,24,54,0.8); border:1px solid rgba(255,255,255,0.1);
+      border-top:2px solid rgba(240,168,12,0.38); border-radius:16px;
+      padding:28px 30px 32px;
+      transition:border-color 280ms ease,box-shadow 280ms ease;
+    }
+    .compare .panel:hover { border-color:rgba(240,168,12,0.42); border-top-color:rgba(240,168,12,0.85); box-shadow:0 0 28px rgba(240,168,12,0.12); }
+    .compare h3 { font-size:clamp(1.3rem,2vw,1.6rem); margin-bottom:20px; color:var(--gold-soft); padding-bottom:14px; border-bottom:1px solid rgba(240,168,12,0.15); }
+
+    /* ── Objections ── */
+    .objections { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+
+    .accordion-item { border-radius:14px; border:1px solid rgba(255,255,255,0.1); background:rgba(8,24,52,0.8); overflow:hidden; box-shadow:var(--shadow); transition:border-color 280ms ease,box-shadow 280ms ease; }
+    .accordion-item.open { border-color:rgba(240,168,12,0.38); box-shadow:var(--shadow),0 0 18px rgba(240,168,12,0.1); }
+
+    .accordion-btn {
+      width:100%; text-align:left; border:0; background:transparent;
+      color:var(--text); font-size:clamp(1.05rem,1.6vw,1.3rem); font-weight:600; font-family:var(--font-body);
+      padding:20px 24px; cursor:pointer; transition:background 220ms ease;
+      display:flex; align-items:center; gap:12px;
+    }
+    .accordion-btn::before { content:"▸"; color:var(--gold); font-size:0.8em; flex-shrink:0; transition:transform 320ms cubic-bezier(0.22,1,0.36,1); }
+    .accordion-item.open .accordion-btn::before { transform:rotate(90deg); }
+    .accordion-btn:hover { background:rgba(240,168,12,0.07); }
+
+    .accordion-content { max-height:0; overflow:hidden; transition:max-height 380ms cubic-bezier(0.22,1,0.36,1); color:var(--text-soft); padding:0 24px; line-height:1.65; font-size:clamp(1rem,1.5vw,1.2rem); }
+    .accordion-item.open .accordion-content { max-height:220px; padding-bottom:18px; }
+
+    /* ── Navigation ── */
+    .nav-btn {
+      position:fixed; top:50%; transform:translateY(-50%);
+      width:44px; height:44px; border-radius:50%;
+      border:1px solid rgba(255,255,255,0.12); background:rgba(8,24,49,0.6);
+      backdrop-filter:blur(12px); color:var(--text); font-size:1rem; cursor:pointer; z-index:10;
+      transition:transform 240ms cubic-bezier(0.22,1,0.36,1),border-color 240ms ease,box-shadow 240ms ease;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .nav-btn:hover { transform:translateY(-50%) scale(1.14); border-color:var(--gold); box-shadow:var(--glow-gold); }
+    .nav-prev { left:14px; } .nav-next { right:14px; }
+
+    /* ── Progress bar ── */
+    .progress { position:fixed; left:0; bottom:0; width:100%; height:3px; background:rgba(255,255,255,0.06); z-index:12; }
+    .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,var(--gold),#FADA80,var(--gold)); background-size:200% 100%; transition:width 420ms cubic-bezier(0.22,1,0.36,1); box-shadow:0 0 10px rgba(240,168,12,0.8),0 0 22px rgba(240,168,12,0.4); animation:bar-shimmer 2.2s linear infinite; }
+    @keyframes bar-shimmer { 0%{background-position:100% 0} 100%{background-position:-100% 0} }
+
+    /* ── Slide dots ── */
+    .slide-dots { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); display:flex; gap:7px; z-index:12; }
+    .dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.22); cursor:pointer; transition:background 320ms ease,transform 320ms ease,box-shadow 320ms ease; border:none; padding:0; }
+    .dot.active { background:var(--gold); transform:scale(1.35); box-shadow:0 0 8px rgba(240,168,12,0.9),0 0 16px rgba(240,168,12,0.4); }
+    .slide-counter { position:fixed; top:18px; right:68px; font-size:0.72rem; color:rgba(255,255,255,0.28); letter-spacing:0.12em; z-index:12; font-variant-numeric:tabular-nums; }
+
+    /* ── Sequential reveal ── */
+    .seq { opacity:0; transform:translateY(20px); transition:opacity 560ms cubic-bezier(0.22,1,0.36,1),transform 560ms cubic-bezier(0.22,1,0.36,1); }
+    .slide.active .seq.show { opacity:1; transform:translateY(0); }
+
+    /* ── Closing ── */
+    .closing { display:grid; place-items:center; text-align:center; }
+    .closing h1 { max-width:17ch; }
+    .muted { color:var(--text-soft); }
+
+    [contenteditable="true"]:focus { outline:1px dashed rgba(216,177,90,0.7); outline-offset:2px; border-radius:4px; }
+
+    /* ── Cursor glow ── */
+    #cursor-glow { position:fixed; width:360px; height:360px; border-radius:50%; pointer-events:none; z-index:0; background:radial-gradient(circle,rgba(47,126,248,0.055) 0%,transparent 70%); transform:translate(-50%,-50%); filter:blur(16px); transition:left 180ms ease,top 180ms ease; }
+
+    @media (max-width:1200px) {
+      .metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .slide-body.grid-4, .grid-4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .slide-body.grid-3, .grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:900px) {
+      .slide-body.grid-2,.slide-body.grid-3,.slide-body.grid-4,.slide-body.compare,.slide-body.objections,
+      .grid-2,.grid-3,.grid-4,.compare,.metrics { grid-template-columns:1fr; }
+      .metric.wide { flex-direction:column; }
+      .slide { padding:20px 18px 50px; }
+      .nav-btn { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <canvas id="particles-canvas"></canvas>
+  <div id="cursor-glow"></div>
+
+  <div class="deck" id="deck">
+
+    <!-- 01 · Capa -->
+    <section class="slide active" data-title="Capa">
+      <header class="slide-head seq">
+        <div class="kicker" contenteditable="true">Rockfeller Language Center | Direcionamento Estratégico</div>
+        <h1 class="cover-title" contenteditable="true">Escola Virtual Rockfeller: expansão de território, não concorrência com a rede.</h1>
+        <p class="subtitle" contenteditable="true">Uma estratégia nacional para ampliar presença, gerar demanda e fortalecer cada unidade local com consistência de marca.</p>
+      </header>
+      <main class="slide-body seq">
+        <p class="highlight-line" contenteditable="true">"O Rockfeller Digital não concorre com a rede. Ele expande o território da marca."</p>
+      </main>
+      <footer class="slide-foot muted seq" contenteditable="true">Apresentação executiva para franqueados e lideranças da rede.</footer>
+    </section>
+
+    <!-- 02 · Mensagem central -->
+    <section class="slide" data-title="Mensagem central">
+      <header class="slide-head seq">
+        <div class="kicker">O que muda. O que fica.</div>
+        <h2 contenteditable="true">Sua operação local não muda. O que muda é onde a Rockfeller chega.</h2>
+      </header>
+      <main class="slide-body grid-2 seq">
+        <article class="card" contenteditable="true">
+          <strong>O que permanece com você</strong>
+          <p>O Live continua no portfólio da sua escola, com total autonomia comercial e operação local preservadas.</p>
+        </article>
+        <article class="card" contenteditable="true">
+          <strong>O que a franqueadora assume</strong>
+          <p>A escola virtual é uma frente nacional da franqueadora — para alcançar quem você ainda não consegue atender.</p>
+        </article>
+      </main>
+      <footer class="slide-foot highlight-line seq" contenteditable="true">Não é competição interna. É ocupação de território.</footer>
+    </section>
+
+<!-- 04 · Território do Digital -->
+    <section class="slide" data-title="Território do Digital">
+      <header class="slide-head seq">
+        <div class="kicker">Quem o digital serve</div>
+        <h2 contenteditable="true">O Rockfeller Digital serve quem ainda não consegue chegar até você.</h2>
+        <p class="subtitle" contenteditable="true">São pessoas que querem a credencial Rockfeller, mas não conseguem acessar a escola no formato presencial.</p>
+      </header>
+      <main class="slide-body seq">
+        <ul class="clean" contenteditable="true">
+          <li>Pessoas fora do raio de cobertura das suas unidades físicas.</li>
+          <li>Rotinas incompatíveis com horários fixos presenciais.</li>
+          <li>Profissionais com alta mobilidade que precisam de continuidade no aprendizado.</li>
+          <li>Cidades que ainda não têm uma unidade Rockfeller presente.</li>
+          <li>Pessoas que não se encaixam nos horários das turmas Live que a escola já tem.</li>
+        </ul>
+      </main>
+      <footer class="slide-foot highlight-line seq" contenteditable="true">São alunos que a rede ainda não atende. Agora vão conhecer a marca.</footer>
+    </section>
+
+    <!-- 05 · O que não é -->
+    <section class="slide" data-title="O que não é">
+      <header class="slide-head seq">
+        <div class="kicker">Limites estratégicos</div>
+        <h2 contenteditable="true">O que o Rockfeller Digital não é.</h2>
+      </header>
+      <main class="slide-body grid-2 seq">
+        <article class="card" contenteditable="true"><strong>Não é</strong><p>Uma startup desconectada da rede e da proposta pedagógica Rockfeller.</p></article>
+        <article class="card" contenteditable="true"><strong>Não é</strong><p>Uma alternativa ao presencial. É uma via complementar de acesso à mesma marca.</p></article>
+        <article class="card" contenteditable="true"><strong>Não é</strong><p>Uma versão mais barata da Rockfeller. Posicionamento premium deve ser preservado.</p></article>
+        <article class="card" contenteditable="true"><strong>Não é</strong><p>Concorrência com unidades. O foco é expansão de penetração nacional.</p></article>
+      </main>
+      <footer class="slide-foot muted seq" contenteditable="true">Diretriz de preço e posicionamento deve reforçar valor da marca em todos os canais.</footer>
+    </section>
+
+    <!-- 06 · Arquitetura de marca -->
+    <section class="slide" data-title="Arquitetura de marca">
+      <header class="slide-head seq">
+        <div class="kicker">Modelo de marca</div>
+        <h2 contenteditable="true">Arquitetura clara evita conflito e orienta execução.</h2>
+      </header>
+      <main class="slide-body seq">
+        <div class="diagram" contenteditable="true">
+Rockfeller
+├── Presencial
+└── Digital
+    └── Live</div>
+        <p class="highlight-line" style="margin-top: 20px;" contenteditable="true">A Rockfeller é a credencial. O Digital é o canal. O Live é o produto.</p>
+      </main>
+      <footer class="slide-foot muted seq" contenteditable="true">Uma marca, múltiplos canais, mesma promessa de valor.</footer>
+    </section>
+
+    <!-- 07 · Oportunidade nacional -->
+    <section class="slide" data-title="Oportunidade nacional">
+      <header class="slide-head seq">
+        <div class="kicker">Cobertura territorial</div>
+        <h2 contenteditable="true">A oportunidade nacional é muito maior que a cobertura atual.</h2>
+      </header>
+      <main class="slide-body seq">
+        <div class="metrics">
+          <article class="metric">
+            <div class="label" contenteditable="true">Cidades no Brasil</div>
+            <div class="value gold" data-count="5570" data-format="int">5.570</div>
+          </article>
+          <article class="metric">
+            <div class="label" contenteditable="true">Cidades Rockfeller</div>
+            <div class="value" data-count="66" data-format="int">66</div>
+          </article>
+          <article class="metric">
+            <div class="label" contenteditable="true">Cobertura atual</div>
+            <div class="value" data-count="1.18" data-format="percent">1,18%</div>
+          </article>
+          <article class="metric">
+            <div class="label" contenteditable="true">Oportunidade de cidades</div>
+            <div class="value" data-count="5504" data-format="int">5.504</div>
+          </article>
+          <article class="metric wide">
+            <div class="label" contenteditable="true">Mensagem</div>
+            <div class="value" contenteditable="true">Mais presença nacional, mais força local.</div>
+          </article>
+        </div>
+      </main>
+      <footer class="slide-foot highlight-line seq" contenteditable="true">Mais marca nacional significa mais força local.</footer>
+    </section>
+
+    <!-- 08 · Capacidade de crescimento -->
+    <section class="slide" data-title="Capacidade de crescimento">
+      <header class="slide-head seq">
+        <div class="kicker">Eficiência de portfólio</div>
+        <h2 contenteditable="true">Há capacidade disponível para crescer sem conflito.</h2>
+      </header>
+      <main class="slide-body seq">
+        <div class="metrics">
+          <article class="metric"><div class="label" contenteditable="true">Alunos Live</div><div class="value" data-count="481" data-format="int">481</div></article>
+          <article class="metric"><div class="label" contenteditable="true">Turmas Live</div><div class="value" data-count="173" data-format="int">173</div></article>
+          <article class="metric"><div class="label" contenteditable="true">Capacidade total</div><div class="value" data-count="1384" data-format="int">1.384</div></article>
+          <article class="metric"><div class="label" contenteditable="true">Taxa de ocupação</div><div class="value" data-count="33.9" data-format="percent">33,9%</div></article>
+          <article class="metric featured"><div class="label" contenteditable="true">Potencial não explorado</div><div class="value gold" data-count="66.1" data-format="percent">66,1%</div></article>
+        </div>
+        <span class="pill" contenteditable="true">Espaço real para expansão coordenada entre franqueadora e unidades.</span>
+      </main>
+      <footer class="slide-foot muted seq" contenteditable="true">O Live permanece com as escolas e o ecossistema ganha escala.</footer>
+    </section>
+
+    <!-- 09 · Concorrente real -->
+    <section class="slide" data-title="Concorrente real">
+      <header class="slide-head seq">
+        <div class="kicker">Posicionamento competitivo</div>
+        <h2 contenteditable="true">Quem é o concorrente real.</h2>
+      </header>
+      <main class="slide-body grid-4 seq">
+        <article class="card" contenteditable="true"><strong>Apps</strong><p>Plataformas de baixo compromisso que capturam atenção e recorrência.</p></article>
+        <article class="card" contenteditable="true"><strong>Conteúdo gravado</strong><p>Modelos escaláveis que avançam onde a marca tradicional ainda não chegou.</p></article>
+        <article class="card" contenteditable="true"><strong>Professores particulares</strong><p>Oferta pulverizada com apelo de flexibilidade e preço imediato.</p></article>
+        <article class="card" contenteditable="true"><strong>Escolas digitais</strong><p>Operações nacionais já ocupando espaços de demanda online.</p></article>
+      </main>
+      <footer class="slide-foot highlight-line seq" contenteditable="true">O concorrente real está fora da rede.</footer>
+    </section>
+
+    <!-- 10 · Fortalecimento do franqueado -->
+    <section class="slide" data-title="Fortalecimento do franqueado">
+      <header class="slide-head seq">
+        <div class="kicker">Benefícios para a rede</div>
+        <h2 contenteditable="true">Como o digital fortalece o franqueado.</h2>
+      </header>
+      <main class="slide-body seq">
+        <div class="grid-3">
+          <article class="card" contenteditable="true"><strong>Marca</strong><p>Mais presença nacional e mais awareness local.</p></article>
+          <article class="card" contenteditable="true"><strong>Portfólio</strong><p>Manutenção do Live nas escolas com maior legitimidade de oferta.</p></article>
+          <article class="card" contenteditable="true"><strong>Demanda</strong><p>Nova geração de procura qualificada por aprender com a Rockfeller.</p></article>
+          <article class="card" contenteditable="true"><strong>Defesa competitiva</strong><p>Proteção da marca contra ocupação de mercado por modelos externos.</p></article>
+          <article class="card" contenteditable="true"><strong>Receita potencial</strong><p>Possibilidade de mais leads, matrículas e estratégias de upsell.</p></article>
+          <article class="card" contenteditable="true"><strong>Percepção de valor</strong><p>Reforço do posicionamento premium em todos os pontos de contato.</p></article>
+        </div>
+      </main>
+      <footer class="slide-foot muted seq" contenteditable="true">Expansão de ecossistema com benefício distribuído para toda a rede.</footer>
+    </section>
+
+    <!-- 11 · Convivência de papéis -->
+    <section class="slide" data-title="Convivência de papéis">
+      <header class="slide-head seq">
+        <div class="kicker">Modelo de coexistência</div>
+        <h2 contenteditable="true">Unidade e franqueadora com papéis complementares.</h2>
+      </header>
+      <main class="slide-body compare seq">
+        <section class="panel" contenteditable="true">
+          <h3>Unidade franqueada</h3>
+          <ul class="clean">
+            <li>Presença local e relacionamento com a praça.</li>
+            <li>Operação pedagógica e experiência de proximidade.</li>
+            <li>Execução comercial com conhecimento de contexto.</li>
+          </ul>
+        </section>
+        <section class="panel" contenteditable="true">
+          <h3>Franqueadora</h3>
+          <ul class="clean">
+            <li>Expansão nacional de awareness e território.</li>
+            <li>Distribuição digital e captação em novas frentes.</li>
+            <li>Fortalecimento institucional e proteção competitiva da marca.</li>
+          </ul>
+        </section>
+      </main>
+      <footer class="slide-foot highlight-line seq" contenteditable="true">Não é sobre sobreposição de função. É sobre alocação inteligente de papel.</footer>
+    </section>
+
+    <!-- 12 · Mensagem final -->
+    <section class="slide" data-title="Mensagem final">
+      <header class="slide-head seq">
+        <div class="kicker">Síntese executiva</div>
+        <h2 contenteditable="true">A rede inteira se beneficia quando a marca ocupa mais território.</h2>
+      </header>
+      <main class="slide-body grid-3 seq">
+        <article class="card" contenteditable="true"><strong>Premissa 1</strong><p>O Live continua no portfólio das escolas.</p></article>
+        <article class="card" contenteditable="true"><strong>Premissa 2</strong><p>A escola virtual amplia o alcance da marca Rockfeller.</p></article>
+        <article class="card" contenteditable="true"><strong>Premissa 3</strong><p>Mais presença nacional fortalece confiança e resultado local.</p></article>
+      </main>
+      <footer class="slide-foot highlight-line seq" contenteditable="true">Não é substituição. É expansão.</footer>
+    </section>
+
+    <!-- 14 · Fechamento -->
+    <section class="slide" data-title="Fechamento">
+      <main class="slide-body closing seq">
+        <div>
+          <div class="kicker" contenteditable="true">Mensagem institucional</div>
+          <h1 class="cover-title" contenteditable="true">A mesma Rockfeller. Em mais territórios. Com mais força.</h1>
+          <p class="subtitle" style="margin-inline:auto;" contenteditable="true">Expansão coordenada, marca protegida e rede fortalecida.</p>
+        </div>
+      </main>
+      <footer class="slide-foot muted seq" contenteditable="true">Rockfeller Language Center — ecossistema único, alcance ampliado.</footer>
+    </section>
+
+  </div><!-- /deck -->
+
+  <button class="nav-btn nav-prev" id="prevBtn" aria-label="Slide anterior">❮</button>
+  <button class="nav-btn nav-next" id="nextBtn" aria-label="Próximo slide">❯</button>
+
+  <div class="progress" aria-hidden="true">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="slide-dots" id="slideDots" aria-hidden="true"></div>
+  <div class="slide-counter" id="slideCounter"></div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+      const PARTICLE_COUNT = 70;
+      const MAX_DIST = 120;
+
+      function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+      function rand(min, max) { return Math.random() * (max - min) + min; }
+      function createParticle() { return { x: rand(0, W), y: rand(0, H), vx: rand(-0.28, 0.28), vy: rand(-0.22, 0.22), r: rand(1, 2.2), alpha: rand(0.12, 0.45) }; }
+
+      function init() { resize(); particles = Array.from({ length: PARTICLE_COUNT }, createParticle); }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < MAX_DIST) {
+              ctx.strokeStyle = `rgba(216, 177, 90, ${(1 - dist / MAX_DIST) * 0.12})`;
+              ctx.lineWidth = 0.6;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+        particles.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(180, 210, 255, ${p.alpha})`;
+          ctx.fill();
+        });
+      }
+
+      function tick() {
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < -10) p.x = W + 10;
+          if (p.x > W + 10) p.x = -10;
+          if (p.y < -10) p.y = H + 10;
+          if (p.y > H + 10) p.y = -10;
+        });
+        draw();
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', resize);
+      init();
+      tick();
+    })();
+
+    (function () {
+      const glow = document.getElementById('cursor-glow');
+      document.addEventListener('mousemove', e => { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; });
+    })();
+
+    const slides      = Array.from(document.querySelectorAll('.slide'));
+    const progressBar = document.getElementById('progressBar');
+    const prevBtn     = document.getElementById('prevBtn');
+    const nextBtn     = document.getElementById('nextBtn');
+    const dotsEl      = document.getElementById('slideDots');
+    const counterEl   = document.getElementById('slideCounter');
+    let current       = 0;
+
+    slides.forEach((_, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'dot';
+      btn.setAttribute('aria-label', `Ir para slide ${i + 1}`);
+      btn.addEventListener('click', () => goTo(i));
+      dotsEl.appendChild(btn);
+    });
+
+    const dots = Array.from(dotsEl.querySelectorAll('.dot'));
+
+    function formatValue(v, type) {
+      if (type === 'percent') return `${v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}%`;
+      if (type === 'city')    return `${Math.round(v).toLocaleString('pt-BR')} cidades`;
+      return Math.round(v).toLocaleString('pt-BR');
+    }
+
+    function animateCounters(slide) {
+      slide.querySelectorAll('[data-count]').forEach(el => {
+        const target   = Number(el.dataset.count || 0);
+        const format   = el.dataset.format || 'int';
+        const duration = 1400;
+        const start    = performance.now();
+        el.style.transition = 'text-shadow 300ms ease';
+        const step = now => {
+          const t = Math.min((now - start) / duration, 1);
+          const e = 1 - Math.pow(1 - t, 4);
+          el.textContent = formatValue(target * e, format);
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = formatValue(target, format);
+            el.style.textShadow = '0 0 22px rgba(240,168,12,0.9)';
+            setTimeout(() => { el.style.textShadow = ''; }, 400);
+          }
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    function revealSeq(slide) {
+      const items = Array.from(slide.querySelectorAll('.seq'));
+      items.forEach(el => el.classList.remove('show'));
+      items.forEach((el, i) => { setTimeout(() => el.classList.add('show'), 110 * (i + 1)); });
+    }
+
+    function updateUI() {
+      slides.forEach((sl, i) => { sl.classList.toggle('active', i === current); sl.classList.remove('exit-prev'); });
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      counterEl.textContent   = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      revealSeq(slides[current]);
+      animateCounters(slides[current]);
+    }
+
+    function goTo(index) {
+      if (index === current) return;
+      const direction = index > current ? 1 : -1;
+      const leaving = slides[current];
+      leaving.classList.remove('active');
+      if (direction > 0) {
+        leaving.classList.add('exit-prev');
+      } else {
+        leaving.style.transform = 'translateX(80px) scale(0.96)';
+        leaving.style.opacity   = '0';
+        leaving.style.filter    = 'blur(6px)';
+      }
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      updateUI();
+      setTimeout(() => {
+        leaving.classList.remove('exit-prev');
+        leaving.style.transform = '';
+        leaving.style.opacity   = '';
+        leaving.style.filter    = '';
+      }, 750);
+    }
+
+    const next = () => goTo(current + 1);
+    const prev = () => goTo(current - 1);
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') next();
+      if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   prev();
+      if (e.key === 'Home') goTo(0);
+      if (e.key === 'End')  goTo(slides.length - 1);
+    });
+
+    nextBtn.addEventListener('click', next);
+    prevBtn.addEventListener('click', prev);
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+    }, { passive: true });
+
+    document.querySelectorAll('.accordion-btn').forEach(btn => {
+      btn.addEventListener('click', () => btn.closest('.accordion-item').classList.toggle('open'));
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
